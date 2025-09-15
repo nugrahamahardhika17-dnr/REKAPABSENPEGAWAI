@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Rekap Absen BBPMP Jawa Barat</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .education-gradient {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            position: relative;
+            overflow: hidden;
+        }
+        .education-gradient::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: 
+                radial-gradient(circle at 25% 25%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 75% 75%, rgba(120, 119, 198, 0.2) 0%, transparent 50%);
+            pointer-events: none;
+        }
+        .login-background {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 50%, #667eea 100%);
+            position: relative;
+            overflow: hidden;
+        }
+        .login-background::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: 
+                radial-gradient(circle at 20% 80%, rgba(120, 119, 198, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 40% 40%, rgba(120, 119, 198, 0.2) 0%, transparent 50%);
+        }
+        .floating-elements {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            pointer-events: none;
+        }
+        .floating-book {
+            position: absolute;
+            font-size: 2rem;
+            opacity: 0.1;
+            animation: float 6s ease-in-out infinite;
+        }
+        .floating-book:nth-child(1) { top: 10%; left: 10%; animation-delay: 0s; }
+        .floating-book:nth-child(2) { top: 20%; right: 15%; animation-delay: 1s; }
+        .floating-book:nth-child(3) { bottom: 30%; left: 20%; animation-delay: 2s; }
+        .floating-book:nth-child(4) { bottom: 20%; right: 10%; animation-delay: 3s; }
+        .floating-book:nth-child(5) { top: 50%; left: 5%; animation-delay: 4s; }
+        .floating-book:nth-child(6) { top: 60%; right: 5%; animation-delay: 5s; }
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(5deg); }
+        }
+        .login-card {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.1);
+        }
+        .warning-gradient {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+        .punishment-gradient {
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+        }
+    </style>
+</head>
+<body class="education-gradient">
+    <!-- Login Modal -->
+    <div id="loginModal" class="fixed inset-0 login-background flex items-center justify-center z-50">
+        <div class="floating-elements">
+            <div class="floating-book"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRcmPJ0FpBR1p4LwVQTWfMmFMi3AWC2UN1K_Q&s" alt="Logo BBPMP" class="w-12 h-12 rounded-full" onerror="this.style.display='none';"></div>
+            <div class="floating-book"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRcmPJ0FpBR1p4LwVQTWfMmFMi3AWC2UN1K_Q&s" alt="Logo BBPMP" class="w-10 h-10 rounded-full" onerror="this.style.display='none';"></div>
+            <div class="floating-book"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRcmPJ0FpBR1p4LwVQTWfMmFMi3AWC2UN1K_Q&s" alt="Logo BBPMP" class="w-14 h-14 rounded-full" onerror="this.style.display='none';"></div>
+            <div class="floating-book"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRcmPJ0FpBR1p4LwVQTWfMmFMi3AWC2UN1K_Q&s" alt="Logo BBPMP" class="w-8 h-8 rounded-full" onerror="this.style.display='none';"></div>
+            <div class="floating-book"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRcmPJ0FpBR1p4LwVQTWfMmFMi3AWC2UN1K_Q&s" alt="Logo BBPMP" class="w-16 h-16 rounded-full" onerror="this.style.display='none';"></div>
+            <div class="floating-book"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRcmPJ0FpBR1p4LwVQTWfMmFMi3AWC2UN1K_Q&s" alt="Logo BBPMP" class="w-12 h-12 rounded-full" onerror="this.style.display='none';"></div>
+        </div>
+        <div class="login-card rounded-2xl p-8 max-w-md w-full mx-4 relative z-10">
+            <div class="text-center mb-8">
+                <div class="relative mb-6">
+                    <div class="w-24 h-24 mx-auto bg-white bg-opacity-20 rounded-full flex items-center justify-center mb-4 shadow-lg">
+                        <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRcmPJ0FpBR1p4LwVQTWfMmFMi3AWC2UN1K_Q&s" alt="Logo BBPMP" class="w-16 h-16 rounded-full" onerror="this.style.display='none';">
+                    </div>
+                    <div class="absolute -top-2 -right-2 w-8 h-8 bg-yellow-400 rounded-full flex items-center justify-center text-lg">
+                        🎓
+                    </div>
+                </div>
+                <h2 class="text-3xl font-bold text-white mb-2 drop-shadow-lg">Sistem Rekap Absen</h2>
+                <p class="text-blue-100 text-lg font-medium">BBPMP Provinsi Jawa Barat</p>
+                <div class="w-20 h-1 bg-gradient-to-r from-blue-300 to-purple-300 mx-auto mt-3 rounded-full"></div>
+            </div>
+            <form id="loginForm" class="space-y-6">
+                <div class="relative">
+                    <label class="block text-white text-sm font-medium mb-2 flex items-center">
+                        <span class="mr-2">👤</span> Username
+                    </label>
+                    <input type="text" id="username" class="w-full px-4 py-4 rounded-xl bg-white bg-opacity-10 text-white placeholder-blue-200 border border-white border-opacity-20 focus:ring-2 focus:ring-blue-300 focus:border-transparent transition duration-300" placeholder="Masukkan username">
+                </div>
+                <div class="relative">
+                    <label class="block text-white text-sm font-medium mb-2 flex items-center">
+                        <span class="mr-2">🔒</span> Password
+                    </label>
+                    <input type="password" id="password" class="w-full px-4 py-4 rounded-xl bg-white bg-opacity-10 text-white placeholder-blue-200 border border-white border-opacity-20 focus:ring-2 focus:ring-blue-300 focus:border-transparent transition duration-300" placeholder="Masukkan password">
+                </div>
+                <button type="submit" class="w-full bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white font-semibold py-4 px-6 rounded-xl transition duration-300 transform hover:scale-105 shadow-lg flex items-center justify-center">
+                    <span class="mr-2">🚀</span> Masuk ke Sistem
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main Application -->
+    <div id="mainApp" class="hidden">
+        <!-- Header -->
+        <header class="glass-effect border-b border-white border-opacity-20 relative z-10">
+            <div class="container mx-auto px-6 py-4">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center space-x-4">
+                        <div class="w-12 h-12 bg-white bg-opacity-20 rounded-full flex items-center justify-center">
+                            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRcmPJ0FpBR1p4LwVQTWfMmFMi3AWC2UN1K_Q&s" alt="Logo BBPMP" class="w-10 h-10 rounded-full" onerror="this.style.display='none';">
+                        </div>
+                        <div>
+                            <h1 class="text-2xl font-bold text-white">Sistem Rekap Absen</h1>
+                            <p class="text-blue-100">BBPMP Provinsi Jawa Barat</p>
+                        </div>
+                    </div>
+                    <button onclick="logout()" class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg transition duration-300">
+                        Logout
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Navigation -->
+        <nav class="glass-effect border-b border-white border-opacity-20 relative z-10">
+            <div class="container mx-auto px-6">
+                <div class="flex space-x-8 overflow-x-auto">
+                    <button onclick="showTab('absen')" class="nav-btn py-4 px-6 text-white hover:bg-white hover:bg-opacity-10 transition duration-300 border-b-2 border-transparent hover:border-white" data-tab="absen">
+                        📊 Data Absen
+                    </button>
+                    <button onclick="showTab('warning')" class="nav-btn py-4 px-6 text-white hover:bg-white hover:bg-opacity-10 transition duration-300 border-b-2 border-transparent hover:border-white relative" data-tab="warning">
+                        ⚠️ Warning
+                        <span id="warningBadge" class="absolute -top-1 -right-1 bg-yellow-500 text-white text-xs rounded-full px-2 py-1 hidden">0</span>
+                    </button>
+                    <button onclick="showTab('punishment')" class="nav-btn py-4 px-6 text-white hover:bg-white hover:bg-opacity-10 transition duration-300 border-b-2 border-transparent hover:border-white relative" data-tab="punishment">
+                        🚫 Hukuman Disiplin
+                        <span id="punishmentBadge" class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full px-2 py-1 hidden">0</span>
+                    </button>
+                    <button onclick="showTab('statistics')" class="nav-btn py-4 px-6 text-white hover:bg-white hover:bg-opacity-10 transition duration-300 border-b-2 border-transparent hover:border-white" data-tab="statistics">
+                        📈 Statistik
+                    </button>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Content -->
+        <div class="container mx-auto px-6 py-8 relative z-10">
+            <!-- Data Absen Tab -->
+            <div id="absenTab" class="tab-content">
+                <div class="glass-effect rounded-2xl p-6 mb-6 shadow-2xl">
+                    <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+                        <h2 class="text-2xl font-bold text-white flex items-center">
+                            <span class="bg-blue-500 bg-opacity-20 p-2 rounded-lg mr-3">📊</span>
+                            Data Absensi Pegawai
+                        </h2>
+                        <div class="flex flex-wrap gap-4">
+                            <select id="monthSelect" class="px-4 py-2 rounded-lg glass-effect text-white border-0 focus:ring-2 focus:ring-blue-300">
+                                <option value="3">Maret 2025</option>
+                                <option value="4">April 2025</option>
+                                <option value="5">Mei 2025</option>
+                                <option value="6">Juni 2025</option>
+                                <option value="7">Juli 2025</option>
+                                <option value="8">Agustus 2025</option>
+                                <option value="9">September 2025</option>
+                                <option value="10">Oktober 2025</option>
+                                <option value="11">November 2025</option>
+                                <option value="12">Desember 2025</option>
+                            </select>
+                            <button onclick="showAddEmployeeModal()" class="bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white px-6 py-3 rounded-xl transition duration-300 transform hover:scale-105 shadow-lg flex items-center">
+                                <span class="mr-2">👤</span> Tambah Pegawai Baru
+                            </button>
+                            <button onclick="exportToExcel()" class="bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white px-6 py-3 rounded-xl transition duration-300 transform hover:scale-105 shadow-lg flex items-center">
+                                <span class="mr-2">📊</span> Export Excel
+                            </button>
+                            <button onclick="exportToPDF()" class="bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white px-6 py-3 rounded-xl transition duration-300 transform hover:scale-105 shadow-lg flex items-center">
+                                <span class="mr-2">📄</span> Export PDF
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto bg-white bg-opacity-5 rounded-xl p-4">
+                        <table class="w-full text-white">
+                            <thead>
+                                <tr class="border-b-2 border-white border-opacity-30 bg-white bg-opacity-10">
+                                    <th class="text-left py-4 px-4 font-semibold">No</th>
+                                    <th class="text-left py-4 px-4 font-semibold">Nama</th>
+                                    <th class="text-left py-4 px-4 font-semibold">NIP</th>
+                                    <th class="text-left py-4 px-4 font-semibold">Jabatan</th>
+                                    <th class="text-left py-4 px-4 font-semibold">Tim Kerja</th>
+                                    <th class="text-left py-4 px-4 font-semibold">Pulang Cepat</th>
+                                    <th class="text-left py-4 px-4 font-semibold">Terlambat</th>
+                                    <th class="text-left py-4 px-4 font-semibold">Akumulasi Waktu</th>
+                                    <th class="text-left py-4 px-4 font-semibold">Konversi Hari</th>
+                                    <th class="text-left py-4 px-4 font-semibold">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="employeeTableBody">
+                                <!-- Data will be populated here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Warning Tab -->
+            <div id="warningTab" class="tab-content hidden">
+                <div class="glass-effect rounded-2xl p-6 warning-gradient shadow-2xl">
+                    <h2 class="text-2xl font-bold text-white mb-6 flex items-center">
+                        <span class="bg-yellow-500 bg-opacity-20 p-2 rounded-lg mr-3">⚠️</span>
+                        Pegawai dengan Warning
+                    </h2>
+                    <div class="bg-yellow-100 border-l-4 border-yellow-500 text-yellow-700 p-4 mb-6 rounded">
+                        <p class="font-medium">Kriteria Warning:</p>
+                        <p>Pegawai yang telah mencapai akumulasi keterlambatan ≥ 2 hari kerja</p>
+                    </div>
+                    <div id="warningList" class="space-y-4">
+                        <!-- Warning list will be populated here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Punishment Tab -->
+            <div id="punishmentTab" class="tab-content hidden">
+                <div class="glass-effect rounded-2xl p-6 punishment-gradient shadow-2xl">
+                    <h2 class="text-2xl font-bold text-white mb-6 flex items-center">
+                        <span class="bg-red-500 bg-opacity-20 p-2 rounded-lg mr-3">🚫</span>
+                        Hukuman Disiplin
+                    </h2>
+                    <div class="bg-red-100 border-l-4 border-red-500 text-red-700 p-4 mb-6 rounded">
+                        <p class="font-medium">Kriteria Hukuman Disiplin:</p>
+                        <p>Pegawai yang telah mencapai akumulasi keterlambatan > 3 jam tanpa keterangan</p>
+                    </div>
+                    <div id="punishmentList" class="space-y-4">
+                        <!-- Punishment list will be populated here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Statistics Tab -->
+            <div id="statisticsTab" class="tab-content hidden">
+                <div class="glass-effect rounded-2xl p-6 shadow-2xl">
+                    <h2 class="text-2xl font-bold text-white mb-6 flex items-center">
+                        <span class="bg-purple-500 bg-opacity-20 p-2 rounded-lg mr-3">📈</span>
+                        Statistik Kedisiplinan
+                    </h2>
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div class="glass-effect rounded-xl p-6 shadow-lg">
+                            <h3 class="text-lg font-semibold text-white mb-4 flex items-center">
+                                <span class="bg-blue-500 bg-opacity-20 p-1 rounded mr-2">📊</span>
+                                Persentase Keterlambatan per Bulan
+                            </h3>
+                            <canvas id="monthlyChart" width="400" height="200"></canvas>
+                        </div>
+                        <div class="glass-effect rounded-xl p-6 shadow-lg">
+                            <h3 class="text-lg font-semibold text-white mb-4 flex items-center">
+                                <span class="bg-green-500 bg-opacity-20 p-1 rounded mr-2">🎯</span>
+                                Status Kedisiplinan
+                            </h3>
+                            <canvas id="statusChart" width="400" height="200"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Employee Modal -->
+    <div id="addEmployeeModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="glass-effect rounded-2xl p-8 max-w-2xl w-full mx-4 max-h-screen overflow-y-auto">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-2xl font-bold text-white">👤 Tambah Pegawai Baru</h3>
+                <button onclick="closeAddEmployeeModal()" class="text-white hover:text-red-300 text-2xl">&times;</button>
+            </div>
+            <div class="bg-blue-100 border-l-4 border-blue-500 text-blue-700 p-4 mb-6 rounded">
+                <p class="font-medium">📝 Catatan:</p>
+                <p class="text-sm">Data pegawai yang ditambahkan akan tersedia untuk semua bulan (Maret - Desember 2025). Data keterlambatan akan dimulai dari 0 untuk setiap bulan.</p>
+            </div>
+            <form id="addEmployeeForm" class="space-y-4">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-white text-sm font-medium mb-2">Nama Lengkap</label>
+                        <input type="text" id="employeeName" class="w-full px-4 py-3 rounded-lg glass-effect text-white placeholder-blue-200 border-0 focus:ring-2 focus:ring-blue-300" placeholder="Nama pegawai" required>
+                    </div>
+                    <div>
+                        <label class="block text-white text-sm font-medium mb-2">NIP</label>
+                        <input type="text" id="employeeNIP" class="w-full px-4 py-3 rounded-lg glass-effect text-white placeholder-blue-200 border-0 focus:ring-2 focus:ring-blue-300" placeholder="NIP pegawai" required>
+                    </div>
+                    <div>
+                        <label class="block text-white text-sm font-medium mb-2">Jabatan</label>
+                        <input type="text" id="employeePosition" class="w-full px-4 py-3 rounded-lg glass-effect text-white placeholder-blue-200 border-0 focus:ring-2 focus:ring-blue-300" placeholder="Jabatan" required>
+                    </div>
+                    <div>
+                        <label class="block text-white text-sm font-medium mb-2">Tim Kerja</label>
+                        <input type="text" id="employeeTeam" class="w-full px-4 py-3 rounded-lg glass-effect text-white placeholder-blue-200 border-0 focus:ring-2 focus:ring-blue-300" placeholder="Tim kerja" required>
+                    </div>
+                </div>
+                <div class="flex justify-end space-x-4 pt-4">
+                    <button type="button" onclick="closeAddEmployeeModal()" class="px-6 py-3 bg-gray-500 hover:bg-gray-600 text-white rounded-lg transition duration-300">
+                        Batal
+                    </button>
+                    <button type="submit" class="px-6 py-3 bg-green-500 hover:bg-green-600 text-white rounded-lg transition duration-300">
+                        Simpan
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Application state
+        let employees = [];
+        let currentMonth = 3;
+        let isLoggedIn = false;
+
+        // Sample data - Master employee list (permanent data)
+        const masterEmployees = [
+            {
+                id: 1,
+                name: "Dr. Ahmad Susanto, M.Pd",
+                nip: "196801011990031001",
+                position: "Kepala BBPMP",
+                team: "Pimpinan"
+            },
+            {
+                id: 2,
+                name: "Siti Nurhaliza, S.Pd, M.Ed",
+                nip: "197505102000032001",
+                position: "Koordinator Program",
+                team: "Tim Akademik"
+            },
+            {
+                id: 3,
+                name: "Budi Santoso, S.Kom",
+                nip: "198203151998031002",
+                position: "Analis Data",
+                team: "Tim IT"
+            }
+        ];
+
+        // Monthly attendance data (resets each month)
+        const monthlyAttendance = {
+            3: { // March
+                1: { earlyLeave: 0, late: 15 },
+                2: { earlyLeave: 30, late: 45 },
+                3: { earlyLeave: 0, late: 120 }
+            }
+            // Other months will have default 0 values
+        };
+
+        // Initialize application
+        function init() {
+            // Initialize employees array with master data for all months
+            employees = [];
+            masterEmployees.forEach(emp => {
+                for (let month = 3; month <= 12; month++) {
+                    const attendance = monthlyAttendance[month] && monthlyAttendance[month][emp.id] 
+                        ? monthlyAttendance[month][emp.id] 
+                        : { earlyLeave: 0, late: 0 };
+                    
+                    employees.push({
+                        id: emp.id,
+                        name: emp.name,
+                        nip: emp.nip,
+                        position: emp.position,
+                        team: emp.team,
+                        earlyLeave: attendance.earlyLeave,
+                        late: attendance.late,
+                        month: month
+                    });
+                }
+            });
+            
+            updateEmployeeTable();
+            updateWarningList();
+            updatePunishmentList();
+            updateStatistics();
+        }
+
+        // Login functionality
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            if (username === 'nugraha17' && password === 'nugraha17') {
+                isLoggedIn = true;
+                document.getElementById('loginModal').classList.add('hidden');
+                document.getElementById('mainApp').classList.remove('hidden');
+                init();
+            } else {
+                alert('Username atau password salah!');
+            }
+        });
+
+        // Logout functionality
+        function logout() {
+            isLoggedIn = false;
+            document.getElementById('loginModal').classList.remove('hidden');
+            document.getElementById('mainApp').classList.add('hidden');
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+        }
+
+        // Tab navigation
+        function showTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.add('hidden');
+            });
+            
+            // Remove active class from all nav buttons
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('border-white');
+            });
+            
+            // Show selected tab
+            document.getElementById(tabName + 'Tab').classList.remove('hidden');
+            
+            // Add active class to selected nav button
+            document.querySelector(`[data-tab="${tabName}"]`).classList.add('border-white');
+            
+            // Update statistics if statistics tab is selected
+            if (tabName === 'statistics') {
+                setTimeout(updateStatistics, 100);
+            }
+        }
+
+        // Month selection
+        document.getElementById('monthSelect').addEventListener('change', function() {
+            currentMonth = parseInt(this.value);
+            updateEmployeeTable();
+            updateWarningList();
+            updatePunishmentList();
+        });
+
+        // Calculate accumulated time and conversion to days
+        function calculateAccumulation(earlyLeave, late) {
+            const totalMinutes = earlyLeave + late;
+            const totalHours = totalMinutes / 60;
+            
+            // Convert to working days (7.5 hours Mon-Thu, 8 hours Fri)
+            // Average working day = (7.5 * 4 + 8 * 1) / 5 = 7.6 hours
+            const conversionDays = totalHours / 7.6;
+            
+            return {
+                totalMinutes,
+                totalHours: totalHours.toFixed(2),
+                conversionDays: conversionDays.toFixed(2)
+            };
+        }
+
+        // Update employee table
+        function updateEmployeeTable() {
+            const tbody = document.getElementById('employeeTableBody');
+            const monthEmployees = employees.filter(emp => emp.month === currentMonth);
+            
+            tbody.innerHTML = '';
+            
+            monthEmployees.forEach((employee, index) => {
+                const accumulation = calculateAccumulation(employee.earlyLeave, employee.late);
+                
+                const row = document.createElement('tr');
+                row.className = 'border-b border-white border-opacity-10 hover:bg-white hover:bg-opacity-5';
+                row.innerHTML = `
+                    <td class="py-3 px-4">${index + 1}</td>
+                    <td class="py-3 px-4">${employee.name}</td>
+                    <td class="py-3 px-4">${employee.nip}</td>
+                    <td class="py-3 px-4">${employee.position}</td>
+                    <td class="py-3 px-4">${employee.team}</td>
+                    <td class="py-3 px-4">
+                        <input type="number" value="${employee.earlyLeave}" min="0" 
+                               onchange="updateAttendance(${employee.id}, 'earlyLeave', this.value)"
+                               class="w-20 px-2 py-1 rounded bg-white bg-opacity-10 text-white text-center border border-white border-opacity-20 focus:ring-1 focus:ring-blue-300">
+                        <span class="text-xs text-blue-200 ml-1">menit</span>
+                    </td>
+                    <td class="py-3 px-4">
+                        <input type="number" value="${employee.late}" min="0" 
+                               onchange="updateAttendance(${employee.id}, 'late', this.value)"
+                               class="w-20 px-2 py-1 rounded bg-white bg-opacity-10 text-white text-center border border-white border-opacity-20 focus:ring-1 focus:ring-blue-300">
+                        <span class="text-xs text-blue-200 ml-1">menit</span>
+                    </td>
+                    <td class="py-3 px-4 font-semibold text-yellow-300">${accumulation.totalHours} jam</td>
+                    <td class="py-3 px-4 font-semibold text-orange-300">${accumulation.conversionDays} hari</td>
+                    <td class="py-3 px-4">
+                        <button onclick="resetEmployeeAttendance(${employee.id})" class="bg-gray-500 hover:bg-gray-600 text-white px-3 py-1 rounded text-sm mr-2" title="Reset kehadiran bulan ini">
+                            Reset
+                        </button>
+                        <button onclick="deleteEmployee(${employee.id})" class="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded text-sm" title="Hapus pegawai dari sistem">
+                            Hapus
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        // Update warning list
+        function updateWarningList() {
+            const warningList = document.getElementById('warningList');
+            const monthEmployees = employees.filter(emp => emp.month === currentMonth);
+            const warningEmployees = monthEmployees.filter(emp => {
+                const accumulation = calculateAccumulation(emp.earlyLeave, emp.late);
+                const days = parseFloat(accumulation.conversionDays);
+                const hours = parseFloat(accumulation.totalHours);
+                // Warning: >= 2 hari kerja tapi belum sampai hukuman disiplin (> 3 jam)
+                return days >= 2 && hours <= 3;
+            });
+            
+            // Update badge
+            const warningBadge = document.getElementById('warningBadge');
+            if (warningEmployees.length > 0) {
+                warningBadge.textContent = warningEmployees.length;
+                warningBadge.classList.remove('hidden');
+            } else {
+                warningBadge.classList.add('hidden');
+            }
+            
+            warningList.innerHTML = '';
+            
+            if (warningEmployees.length === 0) {
+                warningList.innerHTML = '<p class="text-white text-center py-8">Tidak ada pegawai yang mendapat warning bulan ini 🎉</p>';
+                return;
+            }
+            
+            warningEmployees.forEach((employee, index) => {
+                const accumulation = calculateAccumulation(employee.earlyLeave, employee.late);
+                const card = document.createElement('div');
+                card.className = 'glass-effect rounded-xl p-6 mb-4 border-l-4 border-yellow-400';
+                card.innerHTML = `
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="flex-1">
+                            <div class="flex items-center mb-2">
+                                <span class="bg-yellow-500 text-white px-3 py-1 rounded-full text-sm font-medium mr-3">
+                                    WARNING #${index + 1}
+                                </span>
+                                <span class="text-yellow-300 text-sm">⚠️ Peringatan Kedisiplinan</span>
+                            </div>
+                            <h4 class="font-bold text-white text-lg">${employee.name}</h4>
+                            <p class="text-blue-100 mb-1">📋 NIP: ${employee.nip}</p>
+                            <p class="text-blue-100 mb-1">💼 ${employee.position}</p>
+                            <p class="text-blue-100">👥 ${employee.team}</p>
+                        </div>
+                        <div class="text-right">
+                            <div class="bg-yellow-500 bg-opacity-20 rounded-lg p-3">
+                                <p class="text-yellow-300 font-bold text-xl">${accumulation.conversionDays}</p>
+                                <p class="text-yellow-200 text-sm">hari kerja</p>
+                                <p class="text-blue-100 text-xs mt-1">${accumulation.totalHours} jam total</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4 mt-4 pt-4 border-t border-white border-opacity-20">
+                        <div class="text-center">
+                            <p class="text-red-300 font-semibold">${employee.late} menit</p>
+                            <p class="text-blue-100 text-sm">Keterlambatan</p>
+                        </div>
+                        <div class="text-center">
+                            <p class="text-orange-300 font-semibold">${employee.earlyLeave} menit</p>
+                            <p class="text-blue-100 text-sm">Pulang Cepat</p>
+                        </div>
+                    </div>
+                    <div class="mt-4 p-3 bg-yellow-100 bg-opacity-10 rounded-lg">
+                        <p class="text-yellow-200 text-sm">
+                            📢 <strong>Tindakan:</strong> Pegawai ini telah mencapai batas warning kedisiplinan. 
+                            Diperlukan pembinaan dan pengawasan lebih ketat untuk mencegah pelanggaran lebih lanjut.
+                        </p>
+                    </div>
+                `;
+                warningList.appendChild(card);
+            });
+        }
+
+        // Update punishment list
+        function updatePunishmentList() {
+            const punishmentList = document.getElementById('punishmentList');
+            const monthEmployees = employees.filter(emp => emp.month === currentMonth);
+            const punishmentEmployees = monthEmployees.filter(emp => {
+                const accumulation = calculateAccumulation(emp.earlyLeave, emp.late);
+                return parseFloat(accumulation.totalHours) > 3;
+            });
+            
+            // Update badge
+            const punishmentBadge = document.getElementById('punishmentBadge');
+            if (punishmentEmployees.length > 0) {
+                punishmentBadge.textContent = punishmentEmployees.length;
+                punishmentBadge.classList.remove('hidden');
+            } else {
+                punishmentBadge.classList.add('hidden');
+            }
+            
+            punishmentList.innerHTML = '';
+            
+            if (punishmentEmployees.length === 0) {
+                punishmentList.innerHTML = '<p class="text-white text-center py-8">Tidak ada pegawai yang mendapat hukuman disiplin bulan ini 🎉</p>';
+                return;
+            }
+            
+            punishmentEmployees.forEach((employee, index) => {
+                const accumulation = calculateAccumulation(employee.earlyLeave, employee.late);
+                const punishmentLevel = parseFloat(accumulation.totalHours) > 6 ? 'II' : 'I';
+                const punishmentColor = punishmentLevel === 'II' ? 'bg-red-600' : 'bg-red-500';
+                
+                const card = document.createElement('div');
+                card.className = 'glass-effect rounded-xl p-6 mb-4 border-l-4 border-red-500';
+                card.innerHTML = `
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="flex-1">
+                            <div class="flex items-center mb-2">
+                                <span class="${punishmentColor} text-white px-3 py-1 rounded-full text-sm font-medium mr-3">
+                                    HUKUMAN DISIPLIN ${punishmentLevel}
+                                </span>
+                                <span class="text-red-300 text-sm">🚫 Pelanggaran Berat</span>
+                            </div>
+                            <h4 class="font-bold text-white text-lg">${employee.name}</h4>
+                            <p class="text-blue-100 mb-1">📋 NIP: ${employee.nip}</p>
+                            <p class="text-blue-100 mb-1">💼 ${employee.position}</p>
+                            <p class="text-blue-100">👥 ${employee.team}</p>
+                        </div>
+                        <div class="text-right">
+                            <div class="bg-red-500 bg-opacity-20 rounded-lg p-3">
+                                <p class="text-red-300 font-bold text-xl">${accumulation.totalHours}</p>
+                                <p class="text-red-200 text-sm">jam total</p>
+                                <p class="text-blue-100 text-xs mt-1">${accumulation.conversionDays} hari kerja</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4 mt-4 pt-4 border-t border-white border-opacity-20">
+                        <div class="text-center">
+                            <p class="text-red-300 font-semibold">${employee.late} menit</p>
+                            <p class="text-blue-100 text-sm">Keterlambatan</p>
+                        </div>
+                        <div class="text-center">
+                            <p class="text-orange-300 font-semibold">${employee.earlyLeave} menit</p>
+                            <p class="text-blue-100 text-sm">Pulang Cepat</p>
+                        </div>
+                    </div>
+                    <div class="mt-4 p-4 bg-red-100 bg-opacity-10 rounded-lg border border-red-500 border-opacity-30">
+                        <h5 class="text-red-300 font-semibold mb-2">📋 Sanksi Hukuman Disiplin Tingkat ${punishmentLevel}:</h5>
+                        <ul class="text-red-200 text-sm space-y-1">
+                            ${punishmentLevel === 'I' ? `
+                                <li>• Teguran tertulis resmi</li>
+                                <li>• Pembinaan intensif selama 1 bulan</li>
+                                <li>• Pengawasan ketat jam kerja</li>
+                                <li>• Evaluasi kinerja bulanan</li>
+                            ` : `
+                                <li>• Penundaan kenaikan gaji berkala 1 tahun</li>
+                                <li>• Penundaan kenaikan pangkat 1 tahun</li>
+                                <li>• Pembinaan intensif selama 3 bulan</li>
+                                <li>• Surat peringatan keras tertulis</li>
+                            `}
+                        </ul>
+                    </div>
+                    <div class="mt-3 p-3 bg-gray-800 bg-opacity-30 rounded-lg">
+                        <p class="text-gray-300 text-xs">
+                            📅 <strong>Tanggal Penetapan:</strong> ${new Date().toLocaleDateString('id-ID')} | 
+                            📝 <strong>Status:</strong> Berlaku Efektif | 
+                            ⏰ <strong>Masa Berlaku:</strong> ${punishmentLevel === 'I' ? '6 bulan' : '1 tahun'}
+                        </p>
+                    </div>
+                `;
+                punishmentList.appendChild(card);
+            });
+        }
+
+        // Update statistics
+        function updateStatistics() {
+            updateMonthlyChart();
+            updateStatusChart();
+        }
+
+        // Update monthly chart
+        function updateMonthlyChart() {
+            const ctx = document.getElementById('monthlyChart').getContext('2d');
+            
+            // Calculate monthly data
+            const monthlyData = [];
+            const months = ['Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+            
+            for (let month = 3; month <= 12; month++) {
+                const monthEmployees = employees.filter(emp => emp.month === month);
+                const lateEmployees = monthEmployees.filter(emp => emp.late > 0 || emp.earlyLeave > 0);
+                const percentage = monthEmployees.length > 0 ? (lateEmployees.length / monthEmployees.length) * 100 : 0;
+                monthlyData.push(percentage);
+            }
+            
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: months,
+                    datasets: [{
+                        label: 'Persentase Keterlambatan (%)',
+                        data: monthlyData,
+                        borderColor: 'rgba(255, 255, 255, 0.8)',
+                        backgroundColor: 'rgba(255, 255, 255, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: 'white'
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            ticks: {
+                                color: 'white'
+                            },
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            }
+                        },
+                        x: {
+                            ticks: {
+                                color: 'white'
+                            },
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Update status chart
+        function updateStatusChart() {
+            const ctx = document.getElementById('statusChart').getContext('2d');
+            
+            const monthEmployees = employees.filter(emp => emp.month === currentMonth);
+            let normal = 0, warning = 0, punishment = 0;
+            
+            monthEmployees.forEach(emp => {
+                const accumulation = calculateAccumulation(emp.earlyLeave, emp.late);
+                const days = parseFloat(accumulation.conversionDays);
+                const hours = parseFloat(accumulation.totalHours);
+                
+                if (hours > 3) {
+                    punishment++;
+                } else if (days >= 2) {
+                    warning++;
+                } else {
+                    normal++;
+                }
+            });
+            
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Normal', 'Warning', 'Hukuman Disiplin'],
+                    datasets: [{
+                        data: [normal, warning, punishment],
+                        backgroundColor: [
+                            'rgba(34, 197, 94, 0.8)',
+                            'rgba(251, 191, 36, 0.8)',
+                            'rgba(239, 68, 68, 0.8)'
+                        ],
+                        borderColor: [
+                            'rgba(34, 197, 94, 1)',
+                            'rgba(251, 191, 36, 1)',
+                            'rgba(239, 68, 68, 1)'
+                        ],
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: 'white'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Modal functions
+        function showAddEmployeeModal() {
+            document.getElementById('addEmployeeModal').classList.remove('hidden');
+        }
+
+        function closeAddEmployeeModal() {
+            document.getElementById('addEmployeeModal').classList.add('hidden');
+            document.getElementById('addEmployeeForm').reset();
+        }
+
+        // Update attendance data
+        function updateAttendance(employeeId, field, value) {
+            const employee = employees.find(emp => emp.id === employeeId && emp.month === currentMonth);
+            if (employee) {
+                employee[field] = parseInt(value) || 0;
+                
+                // Update monthly attendance data
+                if (!monthlyAttendance[currentMonth]) {
+                    monthlyAttendance[currentMonth] = {};
+                }
+                if (!monthlyAttendance[currentMonth][employeeId]) {
+                    monthlyAttendance[currentMonth][employeeId] = { earlyLeave: 0, late: 0 };
+                }
+                monthlyAttendance[currentMonth][employeeId][field] = parseInt(value) || 0;
+                
+                // Refresh displays
+                updateWarningList();
+                updatePunishmentList();
+                updateStatistics();
+            }
+        }
+
+        // Reset employee attendance for current month
+        function resetEmployeeAttendance(employeeId) {
+            if (confirm('Apakah Anda yakin ingin mereset data kehadiran pegawai ini untuk bulan ini?')) {
+                const employee = employees.find(emp => emp.id === employeeId && emp.month === currentMonth);
+                if (employee) {
+                    employee.earlyLeave = 0;
+                    employee.late = 0;
+                    
+                    // Update monthly attendance data
+                    if (monthlyAttendance[currentMonth] && monthlyAttendance[currentMonth][employeeId]) {
+                        monthlyAttendance[currentMonth][employeeId] = { earlyLeave: 0, late: 0 };
+                    }
+                    
+                    updateEmployeeTable();
+                    updateWarningList();
+                    updatePunishmentList();
+                    updateStatistics();
+                }
+            }
+        }
+
+        // Add employee form submission
+        document.getElementById('addEmployeeForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const newEmployeeId = Date.now();
+            const newMasterEmployee = {
+                id: newEmployeeId,
+                name: document.getElementById('employeeName').value,
+                nip: document.getElementById('employeeNIP').value,
+                position: document.getElementById('employeePosition').value,
+                team: document.getElementById('employeeTeam').value
+            };
+            
+            // Add to master employees
+            masterEmployees.push(newMasterEmployee);
+            
+            // Add to employees array for all months
+            for (let month = 3; month <= 12; month++) {
+                employees.push({
+                    id: newEmployeeId,
+                    name: newMasterEmployee.name,
+                    nip: newMasterEmployee.nip,
+                    position: newMasterEmployee.position,
+                    team: newMasterEmployee.team,
+                    earlyLeave: 0,
+                    late: 0,
+                    month: month
+                });
+            }
+            
+            updateEmployeeTable();
+            updateWarningList();
+            updatePunishmentList();
+            updateStatistics();
+            closeAddEmployeeModal();
+        });
+
+        // Delete employee (removes from all months)
+        function deleteEmployee(id) {
+            if (confirm('Apakah Anda yakin ingin menghapus pegawai ini? Data akan dihapus dari semua bulan.')) {
+                // Remove from master employees
+                const masterIndex = masterEmployees.findIndex(emp => emp.id === id);
+                if (masterIndex > -1) {
+                    masterEmployees.splice(masterIndex, 1);
+                }
+                
+                // Remove from employees array (all months)
+                employees = employees.filter(emp => emp.id !== id);
+                
+                // Remove from monthly attendance data
+                Object.keys(monthlyAttendance).forEach(month => {
+                    if (monthlyAttendance[month][id]) {
+                        delete monthlyAttendance[month][id];
+                    }
+                });
+                
+                updateEmployeeTable();
+                updateWarningList();
+                updatePunishmentList();
+                updateStatistics();
+            }
+        }
+
+        // Export to Excel
+        function exportToExcel() {
+            const monthEmployees = employees.filter(emp => emp.month === currentMonth);
+            const monthNames = ['', '', '', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+            
+            const data = monthEmployees.map((emp, index) => {
+                const accumulation = calculateAccumulation(emp.earlyLeave, emp.late);
+                return {
+                    'No': index + 1,
+                    'Nama': emp.name,
+                    'NIP': emp.nip,
+                    'Jabatan': emp.position,
+                    'Tim Kerja': emp.team,
+                    'Pulang Cepat (menit)': emp.earlyLeave,
+                    'Terlambat (menit)': emp.late,
+                    'Akumulasi Waktu (jam)': accumulation.totalHours,
+                    'Konversi Hari': accumulation.conversionDays
+                };
+            });
+            
+            const ws = XLSX.utils.json_to_sheet(data);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Data Absen');
+            XLSX.writeFile(wb, `Rekap_Absen_${monthNames[currentMonth]}_2025.xlsx`);
+        }
+
+        // Export to PDF
+        function exportToPDF() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            const monthEmployees = employees.filter(emp => emp.month === currentMonth);
+            const monthNames = ['', '', '', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+            
+            doc.setFontSize(16);
+            doc.text('Rekap Absensi BBPMP Jawa Barat', 20, 20);
+            doc.setFontSize(12);
+            doc.text(`Bulan: ${monthNames[currentMonth]} 2025`, 20, 30);
+            
+            let y = 50;
+            doc.setFontSize(10);
+            
+            monthEmployees.forEach((emp, index) => {
+                const accumulation = calculateAccumulation(emp.earlyLeave, emp.late);
+                doc.text(`${index + 1}. ${emp.name} (${emp.nip})`, 20, y);
+                doc.text(`   Jabatan: ${emp.position} - ${emp.team}`, 20, y + 5);
+                doc.text(`   Terlambat: ${emp.late} menit, Pulang Cepat: ${emp.earlyLeave} menit`, 20, y + 10);
+                doc.text(`   Akumulasi: ${accumulation.totalHours} jam (${accumulation.conversionDays} hari)`, 20, y + 15);
+                y += 25;
+                
+                if (y > 270) {
+                    doc.addPage();
+                    y = 20;
+                }
+            });
+            
+            doc.save(`Rekap_Absen_${monthNames[currentMonth]}_2025.pdf`);
+        }
+
+        // Initialize the application when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            showTab('absen');
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'97f528f5355cfd77',t:'MTc1NzkwODIyNy4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
